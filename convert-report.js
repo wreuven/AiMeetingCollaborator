@@ -24,8 +24,9 @@ let sectionContent = [];
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    // Detect chunk header
-    if (line.match(/^## Chunk (\d+) \(Seconds (\d+)-(\d+)\)/)) {
+    // Detect chunk header (with optional chunk name)
+    // Format: "## Chunk 1: Name (Seconds 0-30)" or "## Chunk 1 (Seconds 0-30)"
+    if (line.match(/^## Chunk (\d+)(?:: ([^(]+))? \(Seconds (\d+)-(\d+)\)/)) {
         // Save current section and model before pushing chunk
         if (currentModel && currentChunk) {
             if (currentSection === 'questions') currentModel.questions = sectionContent.filter(s => s.trim());
@@ -34,11 +35,12 @@ for (let i = 0; i < lines.length; i++) {
             currentChunk.models.push(currentModel);
         }
         if (currentChunk) chunks.push(currentChunk);
-        const match = line.match(/^## Chunk (\d+) \(Seconds (\d+)-(\d+)\)/);
+        const match = line.match(/^## Chunk (\d+)(?:: ([^(]+))? \(Seconds (\d+)-(\d+)\)/);
         currentChunk = {
             number: parseInt(match[1]),
-            start: parseInt(match[2]),
-            end: parseInt(match[3]),
+            name: match[2] ? match[2].trim() : null,
+            start: parseInt(match[3]),
+            end: parseInt(match[4]),
             transcript: '',
             models: []
         };
@@ -148,10 +150,12 @@ let htmlContent = htmlStart + '\n';
 chunks.forEach(chunk => {
     const screenshotPath = `../screenshots/chunk_${String(chunk.number).padStart(2, '0')}_${chunk.start}s.jpg`;
 
+    const chunkTitle = chunk.name ? `Chunk ${chunk.number}: ${chunk.name}` : `Chunk ${chunk.number}`;
+
     htmlContent += `
             <div class="chunk" id="chunk${chunk.number}">
                 <div class="chunk-header">
-                    <h2>Chunk ${chunk.number}</h2>
+                    <h2>${chunkTitle}</h2>
                     <span class="chunk-number">Seconds ${chunk.start}-${chunk.end}</span>
                 </div>
 

@@ -195,8 +195,12 @@ class MeetingMonitor {
 "${transcript}"
 
 **Your Task:**
-1. First, provide a 2-sentence description of what you see in the screenshot
-2. Then provide CONCISE feedback (2-3 items max per category):
+1. First, provide a short 1-2 word name for this chunk based on its main topic
+2. Then provide a 2-sentence description of what you see in the screenshot
+3. Then provide CONCISE feedback (2-3 items max per category):
+
+## Chunk Name
+[1-2 words summarizing the main topic, e.g., "Teams Introduction" or "Sign In"]
 
 ## Screen Description
 [2 sentences describing the visual content shown on screen]
@@ -217,7 +221,11 @@ Keep each point to ONE sentence. Be specific to what was actually said and shown
 "${transcript}"
 
 **Your Task:**
-Provide CONCISE feedback (2-3 items max per category):
+1. First, provide a short 1-2 word name for this chunk based on its main topic
+2. Then provide CONCISE feedback (2-3 items max per category):
+
+## Chunk Name
+[1-2 words summarizing the main topic, e.g., "Teams Introduction" or "Sign In"]
 
 ## Questions to Ask
 [2-3 challenging questions based on this segment]
@@ -261,11 +269,20 @@ Keep each point to ONE sentence. Be specific to what was actually said.`;
                 responseLines.push(line);
             }
 
-            return responseLines.join('\n').trim();
+            const fullResponse = responseLines.join('\n').trim();
+
+            // Extract chunk name from response
+            let chunkName = null;
+            const chunkNameMatch = fullResponse.match(/##\s*Chunk Name\s*\n([^\n]+)/i);
+            if (chunkNameMatch) {
+                chunkName = chunkNameMatch[1].trim();
+            }
+
+            return { analysis: fullResponse, chunkName };
 
         } catch (error) {
             console.error(`Error with model ${model}:`, error.message);
-            return `Error: ${error.message}`;
+            return { analysis: `Error: ${error.message}`, chunkName: null };
         }
     }
 
@@ -273,17 +290,22 @@ Keep each point to ONE sentence. Be specific to what was actually said.`;
         console.log(`\n[Chunk ${chunkNum}] 🤖 Analyzing with ${this.config.models.length} models...`);
 
         const results = [];
+        let chunkName = null;
 
         // Get screenshot for this chunk
         const screenshotPath = this.screenshots[chunkNum - 1] || null;
 
         for (const model of this.config.models) {
             console.log(`  - ${model}...`);
-            const analysis = await this.analyzeWithModel(model, transcript, chunkNum, screenshotPath);
-            results.push({ model, analysis });
+            const result = await this.analyzeWithModel(model, transcript, chunkNum, screenshotPath);
+            results.push({ model, analysis: result.analysis });
+            // Use the first model's chunk name
+            if (!chunkName && result.chunkName) {
+                chunkName = result.chunkName;
+            }
         }
 
-        return results;
+        return { results, chunkName };
     }
 
     async analyzeAllChunks() {
@@ -293,18 +315,19 @@ Keep each point to ONE sentence. Be specific to what was actually said.`;
         console.log('='.repeat(70));
 
         for (const transcriptData of this.transcripts) {
-            const results = await this.analyzeChunk(
+            const { results, chunkName } = await this.analyzeChunk(
                 transcriptData.chunk,
                 transcriptData.transcript
             );
 
             this.analyses.push({
                 chunk: transcriptData.chunk,
+                chunkName: chunkName || `Chunk ${transcriptData.chunk}`,
                 transcript: transcriptData.transcript,
                 models: results
             });
 
-            console.log(`✅ Analysis complete for chunk ${transcriptData.chunk}`);
+            console.log(`✅ Analysis complete for chunk ${transcriptData.chunk}${chunkName ? ` (${chunkName})` : ''}`);
         }
 
         console.log(`\n✅ Analyzed all ${this.chunks.length} chunks`);
@@ -341,8 +364,12 @@ Keep each point to ONE sentence. Be specific to what was actually said.`;
 
         // Add each chunk's analysis
         for (const analysis of this.analyses) {
+            const chunkTitle = analysis.chunkName
+                ? `Chunk ${analysis.chunk}: ${analysis.chunkName} (Seconds ${(analysis.chunk - 1) * this.config.chunkDuration}-${analysis.chunk * this.config.chunkDuration})`
+                : `Chunk ${analysis.chunk} (Seconds ${(analysis.chunk - 1) * this.config.chunkDuration}-${analysis.chunk * this.config.chunkDuration})`;
+
             report += `
-## Chunk ${analysis.chunk} (Seconds ${(analysis.chunk - 1) * this.config.chunkDuration}-${analysis.chunk * this.config.chunkDuration})
+## ${chunkTitle}
 
 ### Transcript
 > ${analysis.transcript}
