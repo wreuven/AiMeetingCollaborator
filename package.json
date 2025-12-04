@@ -1,0 +1,23 @@
+{
+  "name": "ai-meeting-collaborator",
+  "version": "0.1.0",
+  "description": "AI agent system that watches Teams meetings and generates real-time critiques and ideas",
+  "main": "src/orchestrator/main.js",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "start": "node src/orchestrator/main.js",
+    "dev": "node --watch src/orchestrator/main.js"
+  },
+  "keywords": [
+    "ai",
+    "meeting",
+    "teams",
+    "mcp",
+    "copilot",
+    "transcription"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

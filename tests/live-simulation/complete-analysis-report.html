@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete AI Meeting Analysis - Teams Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metadata-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .metadata-label {
+            font-weight: bold;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .toc h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .toc-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+
+        .toc-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .chunk {
+            margin-bottom: 60px;
+            border-left: 4px solid #667eea;
+            padding-left: 30px;
+            scroll-margin-top: 100px;
+        }
+
+        .chunk-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            margin-left: -34px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chunk-header h2 {
+            font-size: 1.5em;
+        }
+
+        .chunk-number {
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .screenshot {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196f3;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .screenshot h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .screenshot-img {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #2196f3;
+        }
+
+        .screenshot-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .screenshot-img.fullscreen {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 95vw;
+            max-height: 95vh;
+            width: auto;
+            height: auto;
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .screenshot-hint {
+            text-align: center;
+            color: #1565c0;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .transcript {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 4px solid #28a745;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-style: italic;
+            color: #2c5f2d;
+            position: relative;
+        }
+
+        .transcript::before {
+            content: '📝';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2em;
+            opacity: 0.3;
+        }
+
+        .transcript h3 {
+            color: #1b5e20;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-style: normal;
+        }
+
+        .transcript-text {
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .model-analysis {
+            margin: 30px 0;
+        }
+
+        .model-header {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            padding: 15px 20px;
+            border-radius: 5px 5px 0 0;
+            border-left: 4px solid #ffc107;
+            font-weight: bold;
+            color: #856404;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .model-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .gpt-badge {
+            background: #007bff;
+            color: white;
+        }
+
+        .analysis-content {
+            background: #fafafa;
+            padding: 30px;
+            border-radius: 0 0 5px 5px;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+        }
+
+        .analysis-section {
+            margin: 25px 0;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .analysis-section h4 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analysis-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .analysis-section li {
+            margin: 12px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 5px;
+            line-height: 1.7;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .analysis-section strong {
+            color: #667eea;
+        }
+
+        .questions {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .questions h4 { color: #1976d2; }
+
+        .concerns {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .concerns h4 { color: #c62828; }
+
+        .ideas {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .ideas h4 { color: #2e7d32; }
+
+        .summary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-top: 40px;
+        }
+
+        .summary h2 {
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: rgba(255,255,255,0.2);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .summary-value {
+            font-size: 3em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.95em;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .back-to-top:hover {
+            background: #764ba2;
+            transform: translateY(-5px);
+        }
+
+        @media print {
+            .back-to-top, .toc { display: none; }
+            .header { position: static; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .metadata { grid-template-columns: 1fr; }
+            .content { padding: 20px; }
+            .chunk { padding-left: 15px; }
+            .toc-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Complete AI Meeting Analysis Report</h1>
+            <p style="font-size: 1.2em; margin-top: 10px;">Microsoft Teams Tutorial - 10 Minutes</p>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <div class="metadata-label">Generated</div>
+                    <div>12/4/2025, 3:46:54 PM</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Audio File</div>
+                    <div>teams-tutorial-audio.wav</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Duration</div>
+                    <div>9 min 46 sec</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Chunk Size</div>
+                    <div>30 seconds</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Total Chunks</div>
+                    <div>20</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">AI Models</div>
+                    <div>Claude Haiku 4.5 + GPT-5</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toc">
+            <h2>📑 Table of Contents - Jump to Any Chunk</h2>
+            <div class="toc-grid">
+                <a href="#chunk1" class="toc-item">Chunk 1<br><small>0:00-0:30</small></a>
+                <a href="#chunk2" class="toc-item">Chunk 2<br><small>0:30-1:00</small></a>
+                <a href="#chunk3" class="toc-item">Chunk 3<br><small>1:00-1:30</small></a>
+                <a href="#chunk4" class="toc-item">Chunk 4<br><small>1:30-2:00</small></a>
+                <a href="#chunk5" class="toc-item">Chunk 5<br><small>2:00-2:30</small></a>
+                <a href="#chunk6" class="toc-item">Chunk 6<br><small>2:30-3:00</small></a>
+                <a href="#chunk7" class="toc-item">Chunk 7<br><small>3:00-3:30</small></a>
+                <a href="#chunk8" class="toc-item">Chunk 8<br><small>3:30-4:00</small></a>
+                <a href="#chunk9" class="toc-item">Chunk 9<br><small>4:00-4:30</small></a>
+                <a href="#chunk10" class="toc-item">Chunk 10<br><small>4:30-5:00</small></a>
+                <a href="#chunk11" class="toc-item">Chunk 11<br><small>5:00-5:30</small></a>
+                <a href="#chunk12" class="toc-item">Chunk 12<br><small>5:30-6:00</small></a>
+                <a href="#chunk13" class="toc-item">Chunk 13<br><small>6:00-6:30</small></a>
+                <a href="#chunk14" class="toc-item">Chunk 14<br><small>6:30-7:00</small></a>
+                <a href="#chunk15" class="toc-item">Chunk 15<br><small>7:00-7:30</small></a>
+                <a href="#chunk16" class="toc-item">Chunk 16<br><small>7:30-8:00</small></a>
+                <a href="#chunk17" class="toc-item">Chunk 17<br><small>8:00-8:30</small></a>
+                <a href="#chunk18" class="toc-item">Chunk 18<br><small>8:30-9:00</small></a>
+                <a href="#chunk19" class="toc-item">Chunk 19<br><small>9:00-9:30</small></a>
+                <a href="#chunk20" class="toc-item">Chunk 20<br><small>9:30-9:46</small></a>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <div class="chunk" id="chunk1">
+                <div class="chunk-header">
+                    <h2>Chunk 1</h2>
+                    <span class="chunk-number">Seconds 0-30</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (0s)</h3>
+                    <img src="../screenshots/chunk_01_0s.jpg" alt="Screenshot at 0 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>**Clarity on scope**: How will the presenter cover all six key topics (interface, meetings, chat, screen sharing, channels, file sharing) effectively in the remaining ~9 minutes given the breadth mentioned?</li>
+                                <li>**Audience level**: Is this tutorial designed for complete beginners, or does it assume prior familiarity with similar collaboration tools like Slack or Google Meet?</li>
+                                <li>**Practical outcomes**: Will viewers be able to set up and join their first meeting by the end, or is this more of a feature showcase?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>**Incomplete introduction**: The transcript cuts off mid-sentence (&quot;so first off, you&#039;re going to...&quot;), leaving the actual first action step unclear for viewers.</li>
+                                <li>**No setup prerequisites**: The intro doesn&#039;t mention whether Teams is already installed/logged in, or if the tutorial will show initial account setup and installation.</li>
+                                <li>**Timestamp navigation underutilized**: While timestamps are mentioned as available, no preview is given of what viewers will learn in each section, reducing their usefulness.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>**Interactive checklist**: Provide a downloadable quick-reference guide listing the 6 core features so viewers can follow along and check off what they&#039;ve learned.</li>
+                                <li>**Comparison overlay**: Brief side-by-side visuals comparing Teams to other tools (Zoom, Slack) to help viewers contextualize its unique value proposition.</li>
+                                <li>**Hands-on challenge**: End with a micro-assignment (e.g., &quot;Create a channel and share a file&quot;) so viewers can immediately practice what they learned.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Will you differentiate between the desktop app, web app, and mobile app experiences for Teams in this tutorial?</li>
+                                <li>How will you handle account setup and tenant/organization differences that affect features and navigation?</li>
+                                <li>Will you show how permissions impact access to chats, channels, and files (e.g., guest vs. member)?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The intro promises chats, meetings, and files “all in one place” but doesn’t outline a clear structure or flow for covering each topic within 10 minutes.</li>
+                                <li>No mention of prerequisites like signing in, licensing, or required roles that could block viewers from replicating steps.</li>
+                                <li>The timestamps are referenced but not summarized, leaving viewers unsure what sections to skip to for specific features.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Provide a quick comparison table of Teams interface elements (Activity, Chat, Teams, Calendar, Files) to anchor the walkthrough.</li>
+                                <li>Include a 60-second “essentials setup” segment (sign-in, notifications, status, audio/video devices) before feature demos.</li>
+                                <li>Add scenario-based mini-demos (e.g., “plan a meeting with a shared agenda and files in a channel”) to tie features together.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">Hi everyone, Kevin here. Today, I want to show you how you can use Microsoft Teams in under 10 minutes. What is Microsoft Teams? Well, it has all of your chats, meetings, files, all in one place, and in a moment, I'll show you exactly what all of that means. If you want to jump around this video, feel free to use the timestamps down below in the description. Now, we only have 10 minutes, so let's jump on the PC and let's get started. To join this, happy group of people and start using Microsoft Teams, so first off, you're going to...</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk2">
+                <div class="chunk-header">
+                    <h2>Chunk 2</h2>
+                    <span class="chunk-number">Seconds 30-60</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (30s)</h3>
+                    <img src="../screenshots/chunk_02_30s.jpg" alt="Screenshot at 30 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the tutorial distinguish between free sign-up versus workplace/school account access, and what limitations exist for free accounts?</li>
+                                <li>Why is the desktop app presented as the default option rather than explaining browser-based Teams access first?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The transcript cuts off mid-sentence about the desktop app, leaving viewers uncertain about its necessity versus optional installation.</li>
+                                <li>No mention of account requirements (existing Microsoft account vs. creating new one) before directing users to teams.microsoft.com.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a side-by-side comparison showing sign-in process for different account types (personal, school, workplace) with time estimates for each path.</li>
+                                <li>Include a brief security note about verifying the official teams.microsoft.com domain to prevent phishing, especially relevant for educational users.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Does the tutorial clarify the difference between signing in with personal Microsoft accounts vs. school/work accounts and any limitations?</li>
+                                <li>Will you cover when to use the web app vs. the desktop app, including feature parity and performance differences?</li>
+                                <li>Are there steps for organizations without Teams licenses on how to enable or request access beyond the free signup?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment assumes users already have school/work accounts without addressing account creation or eligibility.</li>
+                                <li>It mentions the desktop app prompt but doesn’t explain why or when the desktop app is preferable to the web app.</li>
+                                <li>No guidance is provided for users facing SSO or tenant selection issues at sign-in.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Include a quick decision tree comparing web vs. desktop app based on features (e.g., background effects, notifications, performance).</li>
+                                <li>Add a troubleshooting checklist for common sign-in problems (SSO loops, multiple tenants, password resets).</li>
+                                <li>Provide a brief overview of the free version’s feature limits compared to enterprise/education plans.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">needs Microsoft Teams. If your school or workplace does not yet have Microsoft Teams, you can sign up for free. However, chances are you're just trying to get access to Microsoft Teams in which case you can simply click on sign in. To make it even easier to sign in, you can simply head to the website teams.microsoft.com and when you go there, that'll bring you to the sign-in page where you can sign in with your school or workplace account. Next, you'll likely see a screen that prompts you to get the Teams desktop app. The Teams desktop app</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk3">
+                <div class="chunk-header">
+                    <h2>Chunk 3</h2>
+                    <span class="chunk-number">Seconds 60-90</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (60s)</h3>
+                    <img src="../screenshots/chunk_03_60s.jpg" alt="Screenshot at 60 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>What specific &quot;latest and greatest functionality&quot; features only exist in the desktop app that users should know about upfront?</li>
+                                <li>How does the tutorial plan to address potential confusion for viewers who choose to follow along with the web app instead of the desktop version?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment ends mid-sentence (&quot;Now that we have Microsoft...&quot;), suggesting incomplete content or potential audio recording issue that may confuse learners.</li>
+                                <li>No mention of system requirements, download time, or platform-specific differences (Windows vs. Mac), which could frustrate users during the setup phase.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Include a quick side-by-side comparison showing which features (e.g., notifications, integrations, offline access) are desktop-only to help users choose their version strategically.</li>
+                                <li>Provide keyboard shortcuts or workflow shortcuts available in the desktop app to justify the recommendation beyond just &quot;feature rich.&quot;</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Can you clarify any key features that are only available in the desktop app versus the web app?</li>
+                                <li>Does the desktop app offer better performance or reliability compared to the web app, especially for screen sharing and large meetings?</li>
+                                <li>Are there differences in update cadence or security considerations between the desktop and web versions?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions “latest and greatest functionality” without specifying what users would miss on the web app.</li>
+                                <li>Instructions to download the desktop app assume the icon is always visible; what if organizational policies hide or block it?</li>
+                                <li>No guidance is given on system requirements or compatibility for the desktop app.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Provide a quick comparison table of desktop vs web capabilities focused on meetings, chat, and file integration.</li>
+                                <li>Include a troubleshooting tip for cases where the download icon isn’t present or installation is blocked by admins.</li>
+                                <li>Add a brief walkthrough of settings that differ between web and desktop (notifications, devices, and performance).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">is more feature rich and it also has all of the latest and greatest functionality. If you're going to be using Teams a lot, I recommend getting the app. However, you can also use the web app. For the rest of this tutorial, I'm going to be using the desktop app. If you decide to use the web app, you'll have most of the core functionality. If you want to update to the desktop experience at any time, over in the bottom left-hand corner, there's a download desktop app icon. You could simply click on that and then you could download the desktop app. Now that we have Microsoft</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk4">
+                <div class="chunk-header">
+                    <h2>Chunk 4</h2>
+                    <span class="chunk-number">Seconds 90-120</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (90s)</h3>
+                    <img src="../screenshots/chunk_04_90s.jpg" alt="Screenshot at 90 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do teams differ from other organizational structures like channels or groups in practical usage?</li>
+                                <li>What are the limitations on team size, member count, or number of projects a single team can accommodate?</li>
+                                <li>How do permissions and access controls work when people are added to or removed from a team?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The definition of &quot;team&quot; as &quot;collection of people, content, and tools&quot; is vague and doesn&#039;t clarify how it differs from a channel or workspace.</li>
+                                <li>No mention of team types (private vs. public) which significantly impacts how people discover and join teams.</li>
+                                <li>The segment doesn&#039;t address how to actually create a team, only what it is conceptually.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Show a side-by-side visual comparison of a team vs. a channel to clarify the hierarchy upfront.</li>
+                                <li>Demonstrate a real example team (e.g., &quot;Marketing Project&quot;) with its associated people, content, and tools visible on screen.</li>
+                                <li>Include a quick reference showing when to create a team vs. adding a channel within an existing team to help new users make the right structural choice.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the navigation bar layout differ between desktop and mobile, and can users customize it?</li>
+                                <li>Beyond “people, content, and tools,” what specific permissions and roles define a Team?</li>
+                                <li>How do Teams relate to Channels, and when should you create a new Team vs. a new Channel?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The definition of a Team is high-level without examples of real-world structures or use cases.</li>
+                                <li>No mention of governance or security (guest access, private channels, sensitivity labels).</li>
+                                <li>It introduces the nav items but doesn’t explain how to prioritize or configure notifications.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Provide a quick interactive tour that highlights each nav item with role-based tips (owner/member/guest).</li>
+                                <li>Include a decision tree for when to use a Team, Channel, or chat for different collaboration scenarios.</li>
+                                <li>Demonstrate a sample Team with channels, tabs (Files, Planner, OneNote), and permission settings.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">teams I want to take a moment to orient you to the experience. Over on the left hand side this is called the navigation bar and in a moment we're gonna go through each one of these to see what they can do. Now this one here is called teams and the app itself is called teams so why don't we start with this one it's probably a pretty important one. Now you might be wondering what is a team? Well the simplest way to describe it is a team is simply a collection of people content and also tools and that'll be based on a project or group and in a moment we'll go through it.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk5">
+                <div class="chunk-header">
+                    <h2>Chunk 5</h2>
+                    <span class="chunk-number">Seconds 120-150</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (120s)</h3>
+                    <img src="../screenshots/chunk_05_120s.jpg" alt="Screenshot at 120 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>What are the specific benefits or use cases for creating a team from scratch versus using a template?</li>
+                                <li>How does the permission structure differ when creating a team versus joining an existing one?</li>
+                                <li>What happens after selecting a template—what customization options are available before the team goes live?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The speaker doesn&#039;t explain what distinguishes different templates or guide viewers on choosing the right one for their needs.</li>
+                                <li>The transcript cuts off mid-explanation about templates helping &quot;better understand what a team&quot; is, leaving the value proposition incomplete.</li>
+                                <li>No mention of team naming conventions, privacy settings (public vs. private), or governance best practices before creation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a side-by-side comparison showing how a team created from scratch versus a template looks after initial setup.</li>
+                                <li>Include a quick checklist overlay showing the top 3-5 decisions viewers need to make when creating a new team.</li>
+                                <li>Demonstrate how to use templates to speed up onboarding by pre-populating channels, apps, and permissions for common scenarios (e.g., project management, HR).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do permissions and member roles differ when creating a team from scratch versus from an existing team?</li>
+                                <li>What criteria should drive the choice between templates (e.g., education vs. project management) for different use cases?</li>
+                                <li>Can you show how joining an existing team works, including approval workflows or access requests?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions templates but doesn’t explain what each template configures (channels, tabs, permissions).</li>
+                                <li>No guidance on naming conventions or governance policies when creating new teams.</li>
+                                <li>It’s unclear how “create from existing team” handles copying content, settings, or members.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate a side-by-side setup: one team from scratch and one from a template, highlighting differences.</li>
+                                <li>Include a quick checklist for team creation (purpose, owner, privacy level, channels, apps).</li>
+                                <li>Show an example of lifecycle management: archiving or deleting a team and impacts on files and channels.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">example and see what that is. But first off, we need to add a new team. To add a new team at the very bottom of this pane here, you'll see an icon that says join or create a team. Let's click on that. Within join or create a team, I can create my very own team or I can join an existing team. This example, let's go ahead and create a new team. Next, we can create a new team from scratch or from an existing team. Down below, you'll see a whole bunch of templates that you can start a new team from. And this will also help you better understand what a team.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk6">
+                <div class="chunk-header">
+                    <h2>Chunk 6</h2>
+                    <span class="chunk-number">Seconds 150-180</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (150s)</h3>
+                    <img src="../screenshots/chunk_06_150s.jpg" alt="Screenshot at 150 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Which specific templates does Teams offer, and how do they differ in terms of channels and pre-configured apps?</li>
+                                <li>Once a team is created from a template, can users customize or remove the auto-generated channels and apps later?</li>
+                                <li>What are the practical differences between using a template versus creating a team from scratch for the Kevin Cookie Company scenario?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The transcript cuts off mid-sentence about private vs. public team settings, leaving the explanation of this critical privacy distinction incomplete.</li>
+                                <li>No mention of user permissions—who can see these auto-generated channels, and how do new employees access them after onboarding?</li>
+                                <li>The tutorial assumes templates solve onboarding workflows but doesn&#039;t explain how to populate these channels with actual onboarding content or training materials.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate creating a custom template that organizations can reuse for consistent onboarding across multiple teams or future hires.</li>
+                                <li>Show how to assign specific channels to different onboarding phases (e.g., Day 1 orientation → Week 1 training → Month 1 integration).</li>
+                                <li>Integrate Teams templates with external tools or approval workflows so HR must review/approve new onboarding teams before employees join.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Which specific Microsoft Teams template are you selecting and why is it best for onboarding new employees?</li>
+                                <li>What default channels and apps does this template create, and how do they map to the onboarding workflow?</li>
+                                <li>How will you decide between a private vs. public team for onboarding, and what are the governance implications?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions added apps and channels but doesn’t explain their purpose or how to customize them.</li>
+                                <li>Privacy and access requirements for onboarding are hinted at (private vs. public) but not addressed in detail.</li>
+                                <li>There’s no guidance on naming conventions, owners, or permission settings for the new team.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate customizing the template by renaming channels, adding tabs, and removing irrelevant apps.</li>
+                                <li>Compare a few templates (e.g., “Onboarding,” “Project Management”) to show trade-offs and best-fit criteria.</li>
+                                <li>Introduce automation with Teams policies or provisioning scripts to standardize onboarding teams at scale.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">is. You can have a team to manage a project or maybe you want another team to onboard new employees for your organization to manage an upcoming event. For this example, we need to onboard some new employees to the Kevin Cookie company so I'm going to use this template to set up my new team. By using a template, it'll automatically create channels for you and in a moment we'll see what these different channels are. It also adds some apps to this team. All of this looks good so let's click on start. On the next screen, you could define whether it's a private or a-</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk7">
+                <div class="chunk-header">
+                    <h2>Chunk 7</h2>
+                    <span class="chunk-number">Seconds 180-210</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (180s)</h3>
+                    <img src="../screenshots/chunk_07_180s.jpg" alt="Screenshot at 180 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>What are the security implications of setting a team to public, and how should users manage member permissions after creation?</li>
+                                <li>When sharing a team link with others, can users control what permissions those members receive, or do they all join with the same access level?</li>
+                                <li>How does the distinction between public and private teams affect compliance or data governance in enterprise environments?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn&#039;t explain what visibility or security settings apply to conversations and files in public vs. private teams, which could lead to accidental data exposure.</li>
+                                <li>No mention of best practices for team naming conventions or descriptions, which could result in poorly organized or discoverable teams.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate how to configure member roles (owner, member, guest) before sharing the team link to prevent over-provisioning of access rights.</li>
+                                <li>Show how to use templates or governance policies to enforce team creation standards, reducing the need for manual configuration after the fact.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do permissions differ between public and private teams for channels, files, and guest access?</li>
+                                <li>What governance controls (naming policies, expiration, sensitivity labels) are applied when creating a public team?</li>
+                                <li>Does sharing a “link to the team” bypass approval or require owner validation for join requests?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>Setting the team to public for transparency may expose sensitive conversations and files to the entire organization.</li>
+                                <li>The segment doesn’t clarify default roles (owner vs. member) and how member privileges are managed.</li>
+                                <li>No mention of compliance or retention settings that might be needed at team creation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate creating a team with a template (e.g., Project or Department) to auto-provision channels and apps.</li>
+                                <li>Show configuring join settings so public teams require owner approval before membership is granted.</li>
+                                <li>Include a quick walkthrough of adding a channel with moderation and file permissions right after team creation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">public team. As a private team, only those people who you invite can participate in your team. If you set it to public, anyone in your organization is able to join. Now, I'm all about transparency. So let's go with public. Next, I need to type in some details about my new team and a description. All of that looks good. So I'll click on create. Now that I finished adding my team over on the left hand side, I see my new team in this list. If I click on the ellipsis, I can add members to my team. I can even get a link to the team that I can then share with us.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk8">
+                <div class="chunk-header">
+                    <h2>Chunk 8</h2>
+                    <span class="chunk-number">Seconds 210-240</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (210s)</h3>
+                    <img src="../screenshots/chunk_08_210s.jpg" alt="Screenshot at 210 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does Teams handle data retention and compliance when a team is deleted—are conversations and files permanently removed or archived?</li>
+                                <li>What permissions or safeguards exist to prevent accidental team deletion, especially in larger organizations where teams might be shared resources?</li>
+                                <li>Can channels be reorganized or renamed after creation, or does structure need to be planned upfront to avoid confusion?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The explanation assumes users will intuitively understand the difference between teams and channels, but doesn&#039;t clarify the hierarchy or how to decide what content belongs in each.</li>
+                                <li>No mention of access control or permissions management for channels, leaving unclear whether all team members automatically see all channels or if visibility/editing can be restricted.</li>
+                                <li>The segment ends abruptly (&quot;Now that we know the basics of teams&quot;) without covering how channels integrate with other collaboration features like file storage or notifications.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Show a practical example of migrating or archiving conversations from a completed project team to demonstrate best practices for knowledge retention.</li>
+                                <li>Introduce channel templates or governance policies that help users maintain consistent structure across multiple teams in an organization.</li>
+                                <li>Demonstrate how channel naming conventions and descriptions can improve discoverability and help new team members quickly understand the structure without manual orientation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do private channels differ from standard channels in terms of membership and permissions within a team?</li>
+                                <li>What happens to files and conversations when a team is deleted—are they archived or permanently removed, and who can restore them?</li>
+                                <li>How are notifications managed across multiple channels to prevent overload while ensuring important updates aren’t missed?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn’t explain governance or retention policies before deleting a team, which could risk losing important records.</li>
+                                <li>Channel purpose is described, but there’s no guidance on naming conventions or roles to prevent clutter and confusion.</li>
+                                <li>It doesn’t address access controls for sensitive training materials uploaded to the training channel.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Introduce templates for common channel structures (e.g., onboarding, training, general) with default tabs and permissions.</li>
+                                <li>Use moderation settings and pinned posts in channels to keep onboarding instructions and training content easily discoverable.</li>
+                                <li>Integrate Planner/Tasks and OneNote tabs per channel to organize onboarding checklists and training notes alongside conversations.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">others. Once the project is over and I no longer need the team, I can even delete it. Within my new team, I have a set of four different channels and what are channels while it allows you to organize by specific topics and projects. So here with my new employee onboarding, we have a channel where employees can come together and they can chat. And I can keep that separate from my training channel where I'm going to upload all of our training materials. So once again, simply away to organize content and conversations. Now that we know the basics of teams.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk9">
+                <div class="chunk-header">
+                    <h2>Chunk 9</h2>
+                    <span class="chunk-number">Seconds 240-270</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (240s)</h3>
+                    <img src="../screenshots/chunk_09_240s.jpg" alt="Screenshot at 240 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do threading and notifications differ when using @mentions versus replying to a message without tagging someone?</li>
+                                <li>What are the best practices for organizing conversations across multiple channels versus using threads to keep related discussions together?</li>
+                                <li>How do @mentions function in channels versus direct messages, and can users customize notification preferences for each?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The transcript cuts off mid-sentence during the @mention explanation, leaving the feature incompletely demonstrated.</li>
+                                <li>No mention of how to search for past conversations in the employee chat channel, which could be important for onboarding new employees like Nestor.</li>
+                                <li>The segment doesn&#039;t clarify channel permissions or whether all team members can see these employee chat conversations.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate using @channel or @team tags to notify all members rather than just @mentioning individuals.</li>
+                                <li>Show how to pin important messages from new employees (like Nestor&#039;s post) to highlight key information.</li>
+                                <li>Explain how to set up custom notification rules so users don&#039;t get overwhelmed by channel activity while still seeing urgent @mentions.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does @mentioning differ in channels vs private chats, and can you limit notifications to specific roles or tags?</li>
+                                <li>When replying in a thread, how are notifications handled for participants who haven’t followed the thread yet?</li>
+                                <li>Can you convert a post into a meeting directly from the channel conversation, preserving the thread context?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn’t clarify when to start a new conversation versus reply to keep channel noise low.</li>
+                                <li>No guidance on using rich formatting or message policies for onboarding new employees like Nestor.</li>
+                                <li>It omits how permissions or moderation affect who can post or reply in the employee chat channel.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate using @team or @channel and custom tags (e.g., @NewHires) to target notifications efficiently.</li>
+                                <li>Show how to pin important threads or mark answers so newcomers can find key info quickly.</li>
+                                <li>Integrate a workflow where a channel reply triggers a Planner task or a follow-up meeting invite automatically.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">and channels, why don't we jump into the employee chat channel to see if there are any conversations. Within the employee chat channel here at the very bottom, I can kick off a new conversation, but here I see that Nestor, one of our new employees, already posted something and I can click on reply and this will create a threaded conversation. Let me go ahead and type in a response to Nestor. Now that I've typed in my response, if I really want to get Nestor's attention or anyone else's attention, I can type in the at symbol and then I could...</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk10">
+                <div class="chunk-header">
+                    <h2>Chunk 10</h2>
+                    <span class="chunk-number">Seconds 270-300</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (270s)</h3>
+                    <img src="../screenshots/chunk_10_270s.jpg" alt="Screenshot at 270 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does Teams prioritize notifications when a user receives multiple @mentions simultaneously across different channels?</li>
+                                <li>What happens when someone @mentions a channel with hundreds of members—do all notifications deliver instantly or is there potential for delivery delays?</li>
+                                <li>Can users customize notification behavior differently for individual mentions versus channel-wide mentions?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The explanation doesn&#039;t clarify whether @mentioning a channel notifies only members actively subscribed to it or all members including inactive ones.</li>
+                                <li>No mention of best practices for responsible @mentions (e.g., avoiding overuse) which could help prevent notification fatigue.</li>
+                                <li>The demo only shows the visual indicator (red @ symbol) but doesn&#039;t explain how users can manage or dismiss these notifications afterward.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate @mention threading to show how mentioned users can easily navigate back to the original message context.</li>
+                                <li>Show a comparison of notification badges across different mention types (individual vs. channel vs. reply mentions) so viewers understand notification hierarchy.</li>
+                                <li>Introduce the concept of @mentions in threaded replies to show users can flag specific people in a conversation thread without notifying the entire channel.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do @mentions behave for users who have notifications muted or are away, and can priority notifications override settings?</li>
+                                <li>Can @mentioning a channel be scoped to a specific tag or subgroup to avoid spamming everyone?</li>
+                                <li>What are the differences in @mention visibility across desktop, mobile, and email notifications?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>Overusing channel @mentions may create notification fatigue and reduce responsiveness.</li>
+                                <li>No mention of permissions or whether guests/external users receive @mention notifications.</li>
+                                <li>It’s unclear how @mentions interact with threaded conversations vs. general posts.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Introduce channel tags (e.g., @design) to target relevant members without pinging all.</li>
+                                <li>Add analytics showing who saw/responded to an @mention to measure effectiveness.</li>
+                                <li>Provide a “quiet @mention” option that alerts without a badge, for less disruptive nudges.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">elect a person. So here if I type in at Nester, he's going to get a notification that there is a chat message waiting for him. Along with at mentioning an individual, I could also type in at and I can at mention the entire channel. So here I could simply say employee chat and anyone who's part of this channel will get a notification. Here on Nester's screen, we can see an icon indicating that there is a message for him and here we see this red at symbol indicating that he was at mentioned in the conversation. So it's an easy way to get someone's attention.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk11">
+                <div class="chunk-header">
+                    <h2>Chunk 11</h2>
+                    <span class="chunk-number">Seconds 300-330</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (300s)</h3>
+                    <img src="../screenshots/chunk_11_300s.jpg" alt="Screenshot at 300 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Why does the presenter emphasize &quot;not just limited to typing in text&quot; when drag-and-drop is fairly standard in modern collaboration tools—what specific Teams advantage should be highlighted?</li>
+                                <li>How would users handle large file uploads or file type restrictions that Teams might impose during this drag-and-drop workflow?</li>
+                                <li>What permissions or access controls apply when sharing files this way, and should users be aware of recipient limitations before sharing?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn&#039;t clarify whether files are embedded as links, copied, or stored in a specific Teams location, leaving ambiguity about file management.</li>
+                                <li>No mention of notification behavior—will Nestor be alerted to the message and file, or might it get lost in a busy chat?</li>
+                                <li>The formatting demonstration is mentioned but not shown visually, making it unclear what formatting options are actually available to users.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate co-authoring capabilities when sharing files directly in Teams rather than just file access.</li>
+                                <li>Show how to pin important training documents or create quick-access file shortcuts in the conversation thread.</li>
+                                <li>Introduce @mentions combined with file sharing to ensure specific team members are notified of critical training document updates.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does formatting affect notifications or visibility—does bold or headers change how messages appear to recipients?</li>
+                                <li>What permissions are required for Nestor to open and edit the dragged-and-dropped file directly from the conversation?</li>
+                                <li>Is the file stored in the channel’s SharePoint/Files tab automatically, and how is versioning handled when shared via chat?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>Relying on drag-and-drop without clarifying storage location could confuse where the file lives and how to find it later.</li>
+                                <li>No mention of file access restrictions or external guest limitations when sharing in conversation threads.</li>
+                                <li>Formatting guidance is generic; it doesn’t show how to use code blocks, quotes, or @mentions to improve clarity and context.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate pinning important messages or using @mentions with formatted text to ensure Nestor sees the training document.</li>
+                                <li>Show linking the shared file to a Wiki/Notes tab or creating a dedicated Files tab shortcut for easy retrieval.</li>
+                                <li>Include an example of using approvals or tasks (Planner/To Do) triggered from the shared document to track review completion.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">As I'm having a conversation with Nestor, I can also format my text to make it stand out a little bit more. Here again I'll click on reply and there's the format text icon down here and you can use all of the different standard formatting tools. I've now formatted some text and I want to make sure Nestor checks out our training document and I'm not just limited to typing in text, here I can also drag and drop files over and then I can include a file as part of this conversation. To access this file Nestor can click on it here within the conversation.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk12">
+                <div class="chunk-header">
+                    <h2>Chunk 12</h2>
+                    <span class="chunk-number">Seconds 330-360</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (330s)</h3>
+                    <img src="../screenshots/chunk_12_330s.jpg" alt="Screenshot at 330 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the file view automatically aggregate files across conversations, and what&#039;s the sorting/filtering mechanism to prevent information overload?</li>
+                                <li>When creating documents directly from the files tab, which applications are available as default options, and can users customize this list?</li>
+                                <li>What happens to file organization when channels are archived or deleted—are files preserved and accessible elsewhere?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The transcript cuts off mid-sentence (&quot;You can reorder...&quot;), leaving the reordering feature explanation incomplete.</li>
+                                <li>No mention of file permissions, sharing restrictions, or who can upload/delete files within channel file tabs—critical for governance.</li>
+                                <li>Doesn&#039;t clarify the difference between storing files in the &quot;Files&quot; tab versus uploading directly to a conversation thread.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a demonstration of using the search functionality across all files to quickly locate documents by name, date, or owner.</li>
+                                <li>Show how to set file retention policies or auto-archival for older files to maintain channel organization.</li>
+                                <li>Introduce integration with cloud storage (OneDrive, SharePoint) to demonstrate syncing Teams files with external repositories.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does file permissions work when creating or uploading documents in a channel’s Files tab, especially for guests?</li>
+                                <li>Can files be organized with folders or metadata within the Files tab, and how does search work across channels?</li>
+                                <li>What happens to files when a channel is archived or deleted—are they retained and how are they accessed?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn’t explain version control or how edits are tracked for documents created in Teams.</li>
+                                <li>There’s no mention of limits or best practices for large file storage and sync reliability.</li>
+                                <li>Reordering channels is mentioned but not shown, leaving unclear how prioritization affects notifications or visibility.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate integrating SharePoint features (e.g., approvals, retention policies) directly from the Files tab.</li>
+                                <li>Show a workflow for creating templates in the Files tab to standardize team documents.</li>
+                                <li>Add a tip on pinning important files or using tabs to surface key documents for quick access.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">conversation and he could also go up above and he could click on files. We're here too You can see all of the different files from across all of the different conversations within the files view You can also create a new document directly from here and you could also upload an existing document every single channel has It's own files tab and it also has its own posts tab So once again using channels is simply a way to organize different conversations and files to stay on top of the teams and the channels that matter to you You can reorder</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk13">
+                <div class="chunk-header">
+                    <h2>Chunk 13</h2>
+                    <span class="chunk-number">Seconds 360-390</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (360s)</h3>
+                    <img src="../screenshots/chunk_13_360s.jpg" alt="Screenshot at 360 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does pinning a channel affect notification priority or visibility compared to other organizational methods?</li>
+                                <li>What distinguishes the ellipsis menu functionality across different Teams elements (teams, channels, chats)?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>No explanation of how hidden teams can be unhidden or accessed later if needed urgently.</li>
+                                <li>The activity feed notification system is introduced but not explained—users don&#039;t learn what triggers each notification type or how to manage notification settings.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Show how to create custom notification rules (e.g., only notify for @mentions in specific channels to reduce notification fatigue).</li>
+                                <li>Demonstrate using Teams favorites or tabs as alternatives to pinning for power users managing multiple channels with different workflows.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Does hiding a team affect notifications or only its visibility in the sidebar?</li>
+                                <li>When you pin a channel, does it pin for just you or can owners pin channels for the whole team?</li>
+                                <li>Can activity notifications be filtered by type (mentions vs. meetings vs. files) to reduce noise?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn’t explain how pinning order or limits work when many channels are pinned.</li>
+                                <li>It’s unclear whether hiding a team also hides its channels from search or only from the Teams list.</li>
+                                <li>No guidance on managing or customizing Activity feed settings to avoid notification overload.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Show a quick demo of customizing Activity feed filters and notification preferences for mentions.</li>
+                                <li>Introduce a tip to use channel pinning in combination with notification rules for priority threads.</li>
+                                <li>Add an example of using keyboard shortcuts to quickly navigate Activity and pinned channels.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">organized teams by simply dragging and dropping. Also, if there's a team that no longer matters to you, you can click on the ellipsis and you can hide it. Here, I wanna make sure I stay on top of the employee chat. I can click on that channel, click on the ellipsis, and then I can pin it to the top so I have easy access back to that channel. Back over on the navigation bar on the left-hand side, the top icon is for activity. This is where you get notifications about any recent activity from teams, meetings, files, or apps. Here, I see that Nestor app mentioned me twice.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk14">
+                <div class="chunk-header">
+                    <h2>Chunk 14</h2>
+                    <span class="chunk-number">Seconds 390-420</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (390s)</h3>
+                    <img src="../screenshots/chunk_14_390s.jpg" alt="Screenshot at 390 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the filtering feature handle overlapping activity categories, and what happens when multiple filters are applied simultaneously?</li>
+                                <li>Why is the chat-to-video-call conversion mentioned but not demonstrated—what are the specific steps involved?</li>
+                                <li>Are there notification settings for chat activity that viewers should configure before starting conversations?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The tutorial doesn&#039;t explain the difference between direct chats and group chats, which could confuse beginners about when to use each.</li>
+                                <li>No mention of chat history retention or searchability, which are practical features users often need to know about.</li>
+                                <li>The transition from chat to video call is mentioned as possible but not shown, leaving viewers unsure about the actual process.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a quick demo of using @mentions in chat to highlight specific team members and improve notification targeting.</li>
+                                <li>Show the chat search functionality and how to pin important messages for quick reference during ongoing projects.</li>
+                                <li>Demonstrate chat reactions (emoji responses) as a quick collaboration method without cluttering the conversation thread.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does filtering activity via the ellipsis differ from using the main Activity feed filters (e.g., mentions vs. reactions)?</li>
+                                <li>When starting a new chat, what are the options for adding multiple participants or converting it into a group chat before sending?</li>
+                                <li>What permissions or notifications change when turning a chat into a video call directly from the chat window?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions filtering activity but doesn’t clarify the filter options or their impact on visibility.</li>
+                                <li>It starts a chat with a single user without covering group chat setup or naming conventions.</li>
+                                <li>Turning a chat into a video call is mentioned, but there’s no guidance on device checks or meeting settings (camera/mic, lobby).</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate creating a named group chat and pinning it for quick access.</li>
+                                <li>Show how to add files or tabs (e.g., OneDrive or Planner) within the chat to enhance collaboration.</li>
+                                <li>Include a quick tip on using slash commands or keyboard shortcuts to start chats and calls faster.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">and I can follow up on that. Over here I can also filter all of my activity. If I click on the ellipsis here I could filter down to specific types of activity. Over on the left hand side and the navigation bar the next icon is for chat and a chat is ideal for communicating and sharing in smaller groups. Up here on the top I can kick off a new conversation by clicking on this icon. Here I'll type in patty and then down below I could type in my message. Now that I've kicked off a chat with patty I can turn this into a video call.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk15">
+                <div class="chunk-header">
+                    <h2>Chunk 15</h2>
+                    <span class="chunk-number">Seconds 420-450</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (420s)</h3>
+                    <img src="../screenshots/chunk_15_420s.jpg" alt="Screenshot at 420 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the Outlook calendar sync handle conflicts when the same time slot is booked in both applications?</li>
+                                <li>When sharing screens during a voice call, what are the bandwidth or quality trade-offs users should be aware of?</li>
+                                <li>Can meeting details be saved as templates for recurring meetings with the same participants and settings?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn&#039;t explain how to manage participant permissions (e.g., who can share screen, edit chat) when adding additional people to a conversation.</li>
+                                <li>No mention of how the &quot;pop out chat&quot; feature differs functionally from the in-meeting chat, or when users should prefer one over the other.</li>
+                                <li>The calendar sync claim lacks clarification—does it sync two-way, or only import Outlook events into Teams?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a demo showing how to set meeting recurrence patterns directly from the &quot;new meeting&quot; dialog to streamline scheduling repeated meetings.</li>
+                                <li>Show how to use the chat pop-out feature to continue conversations in parallel with other Teams channels during a meeting.</li>
+                                <li>Introduce meeting templates or quick-start options for common meeting types (standup, one-on-one, all-hands) to reduce setup time.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do you manage permissions when adding additional people mid-call, especially external guests?</li>
+                                <li>What differences or limitations exist between popping out chat during a call versus using the main chat view?</li>
+                                <li>Can you demonstrate scheduling options (recurrence, time zones, and required vs. optional attendees) within the “meeting details” flow?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions screen sharing but doesn’t explain how to select specific windows or include system audio.</li>
+                                <li>Jumping to calendar assumes Outlook sync is configured, but there’s no guidance for users without Outlook or with sync issues.</li>
+                                <li>Scheduling a meeting is introduced, yet key fields (location, channels, and meeting options like lobby control) are not covered.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Show how to convert an active voice call into a scheduled meeting with invites and a meeting link.</li>
+                                <li>Demonstrate using “Meet now” in a channel to keep conversation and recordings tied to a team workspace.</li>
+                                <li>Add a quick tip on using keyboard shortcuts to pop out chat and start screen sharing faster.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">I can also simply set it into a voice call and here I can share my screen. I could add additional people to the conversation and here I could even pop out the chat. So let's say I want to jump into a team and continue chatting. I can do that here. On the navigation bar, the next icon is for calendar and here's where I can review my upcoming calendar. All of this is synced with Outlook. If I want to schedule a new meeting up in the top right hand corner, I can click on this icon that says new meeting. Within meeting details, I can type in a subject for my meeting.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk16">
+                <div class="chunk-header">
+                    <h2>Chunk 16</h2>
+                    <span class="chunk-number">Seconds 450-480</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (450s)</h3>
+                    <img src="../screenshots/chunk_16_450s.jpg" alt="Screenshot at 450 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>What options does Teams provide for managing participant permissions (e.g., mute-on-entry, recording consent) that weren&#039;t covered in this overview?</li>
+                                <li>How does the automatic join link generation work for participants with different permission levels (guests vs. organization members)?</li>
+                                <li>Can users customize the meeting lobby settings to control who enters the meeting directly vs. waiting for approval?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn&#039;t address security considerations like meeting encryption, end-to-end encryption options, or whether the automatic join link creates any access control risks.</li>
+                                <li>No mention of how to handle recurring meetings or meeting series, which is common in professional Teams usage.</li>
+                                <li>Background filters were mentioned briefly but didn&#039;t explain the different types available (blur, gallery, custom) or performance implications.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate how to use meeting templates to standardize setup (e.g., recurring standup configurations) rather than starting from scratch each time.</li>
+                                <li>Show how to enable meeting transcription or recording options before joining so participants know they&#039;re being recorded and can make informed choices.</li>
+                                <li>Highlight the pre-meeting experience customization like enabling &quot;Together Mode&quot; or setting up a custom meeting background to establish team branding or context.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does adding participants handle external guests—does it require enabling anonymous join or guest access settings?</li>
+                                <li>Can you customize the meeting description with structured agenda or attachments directly from the scheduler?</li>
+                                <li>What specific audio/video device selection options are available before joining (e.g., microphones, speakers, virtual cameras)?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment doesn’t mention time zones or scheduling conflicts when sending invites.</li>
+                                <li>It’s unclear how recurring meetings or meeting permissions (presenter vs attendee) are configured in this flow.</li>
+                                <li>No guidance is given on bandwidth implications or fallback if video/webcam fails.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate setting meeting roles and lobby settings from the scheduling pane to control join experience.</li>
+                                <li>Show how to add meeting apps (e.g., Forms, Whiteboard) or attach files in the invite for pre-read.</li>
+                                <li>Include a quick comparison of background filters vs blur and tips for optimizing lighting and camera placement.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">I could also include participants for my meeting, type in a description, it's pretty much the same flow as within Microsoft Outlook. Once I'm all done, I can click on the send button. This will automatically include a join link for Microsoft Teams so we can all meet virtually. Here now I see the new event on my calendar and when I click on it, I can now join the meeting. Before joining the meeting, I can configure my video and audio options. Here for example, I am going to turn on my webcam, hello. I could also turn on different background filters.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk17">
+                <div class="chunk-header">
+                    <h2>Chunk 17</h2>
+                    <span class="chunk-number">Seconds 480-510</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (480s)</h3>
+                    <img src="../screenshots/chunk_17_480s.jpg" alt="Screenshot at 480 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>What specific background blur options are available, and how do they perform with different lighting conditions?</li>
+                                <li>When the speaker mentions &quot;kick off over...&quot; in the ellipsis menu, what feature were they about to demonstrate and why is it important?</li>
+                                <li>How does the &quot;raise hand&quot; feature help manage participation in larger meetings with many attendees?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The locker room background joke, while humorous, doesn&#039;t actually explain when or why someone would use custom backgrounds professionally.</li>
+                                <li>The transcript cuts off mid-sentence (&quot;kick off over...&quot;), leaving unclear what an important feature from the ellipsis menu does.</li>
+                                <li>No mention of how to manage audio/video troubleshooting before joining, which is critical for users with connectivity issues.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate how to use the raise hand feature strategically in Q&amp;A sessions to create structured discussion without constant talking over each other.</li>
+                                <li>Show how to save and reuse favorite backgrounds or blur settings as presets for different meeting types (casual vs. formal).</li>
+                                <li>Explain how the participant list can help identify who&#039;s muted/unmuted and use that to manage meeting flow more effectively.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How do background effects and audio settings impact bandwidth or device performance during a call?</li>
+                                <li>What are the differences between chat during a meeting and the channel/meeting chat post-session, and where is each saved?</li>
+                                <li>What specific actions are available under the ellipsis (…): e.g., recording, live captions, breakout rooms, or meeting options?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions “kick off over…” without clarifying the feature, leaving users unsure about advanced options.</li>
+                                <li>No guidance on how participant management (mute all, remove, lobby) is handled from the top bar.</li>
+                                <li>Accessibility features like live captions or keyboard shortcuts aren’t addressed when discussing in-meeting controls.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate a quick compare of background blur vs. custom background with tips for best lighting and privacy.</li>
+                                <li>Show configuring audio devices (headset vs. speakers) with a test call and noise suppression levels.</li>
+                                <li>Include a mini-tour of the ellipsis menu highlighting recording, breakout rooms, live reactions, and meeting options.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">For example, I could blur my background or I could throw in a locker room here, nothing like having a meeting from a locker room. I could also go through and configure all of my audio settings and once I'm ready to join, I could simply click on join now. Now that I'm in the meeting, I have a few different options here across the top bar. Here I could see the participants to see everyone else who's already in the session. I could also have a chat with all of the different participants I could raise my hand. In the ellipsis, one of the more interesting ones is I can kick off over...</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk18">
+                <div class="chunk-header">
+                    <h2>Chunk 18</h2>
+                    <span class="chunk-number">Seconds 510-540</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (510s)</h3>
+                    <img src="../screenshots/chunk_18_510s.jpg" alt="Screenshot at 510 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the whiteboard feature integrate with the shared content, and can multiple participants draw simultaneously?</li>
+                                <li>What are the permission settings for desktop vs. window sharing—can the presenter control what others see?</li>
+                                <li>Does the call history feature differentiate between successful, missed, and declined calls for organizational context?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The explanation of screen sharing options (desktop/window) lacks detail on how participants interact with shared content or whether they can take control.</li>
+                                <li>The transcript cuts off mid-sentence when describing the calls feature, leaving the history functionality incomplete for viewers.</li>
+                                <li>No mention of recording permissions, retention policies, or how to manage recorded meeting storage and access.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate a live screen share scenario showing how to switch between desktop and window sharing to illustrate the workflow efficiency.</li>
+                                <li>Add a comparison of Teams calls vs. scheduled meetings to help users understand when to use each feature for different communication needs.</li>
+                                <li>Show how to use the whiteboard collaboratively with breakout groups, making it relevant for team problem-solving scenarios.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How are recording permissions managed, especially for external participants or guests?</li>
+                                <li>Does the whiteboard feature work for all attendees, and are there limits on saving or exporting whiteboard content?</li>
+                                <li>What are the differences and best practices between sharing a desktop vs. a specific window in terms of privacy and performance?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment glosses over privacy implications of recording and notifying participants.</li>
+                                <li>It’s unclear whether “Leave” ends the meeting for everyone or just the presenter, which can confuse hosts.</li>
+                                <li>The “Calls” section mentions history but not key call settings like devices, voicemail, or forwarding.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate PowerPoint Live or annotation tools to enhance screen sharing and presentations.</li>
+                                <li>Show how to “End meeting” for all and set recording storage/retention policies.</li>
+                                <li>Include a quick walkthrough of call features (voicemail, transfer, PSTN dialing) and filtering call history.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">recording of this meeting. Also, over on the right-hand side, I can share content with all of the participants. I could share my whole desktop, a specific window, and I even get access to a whiteboard. Once I'm all done with my meeting, I simply go up to this red button right here and I can click on leave. Back over on the left-hand side, back in the navigation pane, there are two more different icons that we're going to look at. The first one is calls, and this is where you could call other people in your organization. You'll see a history of all of your...</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk19">
+                <div class="chunk-header">
+                    <h2>Chunk 19</h2>
+                    <span class="chunk-number">Seconds 540-570</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (540s)</h3>
+                    <img src="../screenshots/chunk_19_540s.jpg" alt="Screenshot at 540 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does the Files view handle permissions and access control when displaying files users don&#039;t have direct ownership of?</li>
+                                <li>Are there advanced file management features (versioning, recovery, collaborative editing) that should be demonstrated beyond just viewing files?</li>
+                                <li>What&#039;s the workflow for users who need to organize or search through large numbers of files across Teams and OneDrive?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment conflates Files view functionality with OneDrive without clearly explaining the distinction or integration between the two storage systems.</li>
+                                <li>No mention of notification settings, status indicators, or presence features that are critical for async collaboration mentioned in the key topics.</li>
+                                <li>The tutorial ends without covering channel management or file sharing workflows—two key topics listed as expected but not demonstrated.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a live demo showing how to pin frequently accessed files or create a shared file library within a specific channel.</li>
+                                <li>Include a comparison of file sharing methods (Teams channel files vs. OneDrive sharing vs. email) with use case recommendations.</li>
+                                <li>Demonstrate search and filtering capabilities within the Files view to help users locate files across multiple teams and workspaces efficiently.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>How does Teams handle voicemail storage, transcription, and retention policies across different user roles?</li>
+                                <li>In the Files view, how are permissions and sharing managed for OneDrive vs. Team/Channel files, and what happens when files are moved?</li>
+                                <li>Can users search across voicemail, contacts, and Files view with unified filters, and what metadata is indexed?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment mentions contacts and voicemail but doesn&#039;t explain how to access or configure them within Teams settings.</li>
+                                <li>File navigation is described generally without clarifying differences between personal OneDrive files and team-owned SharePoint files.</li>
+                                <li>No guidance is provided on file syncing, version history, or conflict resolution when multiple users edit.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Demonstrate a quick comparison of OneDrive vs. SharePoint file locations with a real example and permissions walkthrough.</li>
+                                <li>Add a tip on enabling voicemail transcription and alerts, including mobile notifications.</li>
+                                <li>Show advanced search in Files view (by owner, modified date, channel) and a workflow for sharing a file directly in a chat or meeting.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">you could go through and look at your contacts and you could even listen to voicemail. Down underneath that there's also the files view. Here you could see all of your files within one drive and you could see all of the files that you have access to within Microsoft Teams. Alright well if you learned how to use Microsoft Teams please give this video a thumbs up. To see more videos like this in the future hit that subscribe button and also if you want to see me cover any other topics in the future leave a note down below. Alright well that's all I had for you today. I hope you enjoy.</div>
+                </div>
+            </div>
+
+
+            <div class="chunk" id="chunk20">
+                <div class="chunk-header">
+                    <h2>Chunk 20</h2>
+                    <span class="chunk-number">Seconds 570-600</span>
+                </div>
+
+                <div class="screenshot">
+                    <h3>📸 Screen Capture (570s)</h3>
+                    <img src="../screenshots/chunk_20_570s.jpg" alt="Screenshot at 570 seconds" class="screenshot-img" onclick="this.classList.toggle('fullscreen')">
+                    <p class="screenshot-hint">Click image to enlarge</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Did you cover all promised topics (channel management, file integration) before this closing statement, or were some skipped?</li>
+                                <li>What specific action should viewers take next—practice in Teams, explore settings, or watch advanced tutorials?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The generic closing doesn&#039;t reinforce key takeaways or summarize what was learned in the 10-minute overview.</li>
+                                <li>No call-to-action provided—viewers may not know whether to revisit, share feedback, or explore additional resources.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a quick recap of the three most essential features (e.g., meetings, chat, screen sharing) in the closing.</li>
+                                <li>Include timestamps or a resource link where viewers can access a transcript or download tip sheets.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge gpt-badge">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Can you summarize the top three actionable steps learners should take after this tutorial?</li>
+                                <li>Where can viewers find follow-up resources or advanced modules on Teams features like channel governance?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The segment ends abruptly with no recap of key takeaways from the tutorial.</li>
+                                <li>There’s no call-to-action or guidance on next steps (e.g., practice tasks or links).</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Add a short end slide with a checklist of skills to practice (start a meeting, share screen, manage files).</li>
+                                <li>Include links to Microsoft Learn paths and a downloadable quick-start guide at the close.</li>
+                                <li>**Total Audio Duration:** ~600 seconds</li>
+                                <li>**Chunks Processed:** 20</li>
+                                <li>**Models Compared:** 2</li>
+                                <li>**Total Analyses:** 40</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <div class="transcript-text">enjoyed, and as always, I hope to see you next time, bye.</div>
+                </div>
+            </div>
+
+
+            <div class="summary">
+                <h2>📊 Complete Analysis Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-value">~10min</span>
+                        <span>Total Duration</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">20</span>
+                        <span>Chunks Processed</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">2</span>
+                        <span>AI Models</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">40</span>
+                        <span>Total Analyses</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">10744</span>
+                        <span>Characters Transcribed</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">100%</span>
+                        <span>Real Data</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>✅ Generated by AI Meeting Collaborator - Live Meeting Simulator</strong></p>
+            <p style="margin-top: 10px;">Transcription: OpenAI Whisper (base) | Analysis: Multi-model comparison (claude-haiku-4.5, gpt-5)</p>
+            <p style="margin-top: 15px; font-size: 0.9em;">
+                This report demonstrates end-to-end AI-powered meeting analysis with:<br>
+                ✅ Real Whisper transcription | ✅ Multi-model AI comparison | ✅ Context-aware feedback<br>
+                ✅ Specific questions | ✅ Critical concerns | ✅ Innovative ideas
+            </p>
+            <p style="margin-top: 15px;">
+                <a href="live-simulation-2025-12-04T13-46-54-204Z.md" style="color: #667eea;">📄 View Markdown Source</a>
+            </p>
+        </div>
+    </div>
+
+    <a href="#" class="back-to-top" title="Back to top">↑</a>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meeting Collaborator - Test Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.in-progress {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+
+        .test-result {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .screenshot {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .audio-player {
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .nav {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            z-index: 100;
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Meeting Collaborator - Test Results</h1>
+        <p class="timestamp">Last Updated: <span id="lastUpdated">Not yet updated</span></p>
+
+        <nav class="nav">
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#stt">Speech-to-Text</a></li>
+                <li><a href="#screen-capture">Screen Capture</a></li>
+                <li><a href="#copilot-cli">Copilot CLI</a></li>
+                <li><a href="#tts">Text-to-Speech</a></li>
+                <li><a href="#integration">Integration</a></li>
+            </ul>
+        </nav>
+
+        <!-- Overview Section -->
+        <section id="overview">
+            <h2>Project Overview</h2>
+            <div class="test-section">
+                <p>This document tracks the testing progress and results for each component of the AI Meeting Collaborator system.</p>
+
+                <div class="metrics">
+                    <div class="metric-card">
+                        <div class="metric-value" id="totalTests">0</div>
+                        <div class="metric-label">Total Tests</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="passedTests">0</div>
+                        <div class="metric-label">Passed</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="failedTests">0</div>
+                        <div class="metric-label">Failed</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="pendingTests">4</div>
+                        <div class="metric-label">Pending</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Speech-to-Text MCP Server Tests -->
+        <section id="stt">
+            <h2>1. Speech-to-Text MCP Server <span class="status pending">Pending</span></h2>
+
+            <div class="test-section">
+                <h3>Installation & Configuration</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>MCP Server:</strong> Local STT MCP (whisper.cpp)</p>
+                    <p><strong>Repository:</strong> <a href="https://github.com/SmartLittleApps/local-stt-mcp" target="_blank">SmartLittleApps/local-stt-mcp</a></p>
+
+                    <h4>Installation Steps:</h4>
+                    <div class="code-block">
+# Installation commands will be documented here
+                    </div>
+
+                    <h4>Configuration:</h4>
+                    <div class="code-block">
+# Configuration details will be added here
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>Functionality Tests</h3>
+
+                <div class="test-result">
+                    <h4>Test 1: Basic Transcription</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Verify accurate transcription of clear speech</p>
+                    <p><strong>Test Audio:</strong> <span id="stt-test1-audio">Not yet tested</span></p>
+                    <p><strong>Expected Output:</strong> Clear text transcription</p>
+                    <p><strong>Actual Output:</strong> <span id="stt-test1-result">-</span></p>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 2: Multi-Speaker Diarization</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Test speaker identification capability</p>
+                    <p><strong>Test Audio:</strong> <span id="stt-test2-audio">Not yet tested</span></p>
+                    <p><strong>Expected Output:</strong> Transcription with speaker labels</p>
+                    <p><strong>Actual Output:</strong> <span id="stt-test2-result">-</span></p>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 3: Real-time Performance</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Measure transcription speed (target: 15x real-time)</p>
+                    <p><strong>Performance Metrics:</strong></p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Audio Duration</th>
+                                <th>Processing Time</th>
+                                <th>Speed Ratio</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stt-performance-results">
+                            <tr>
+                                <td colspan="4">No tests run yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen Capture MCP Server Tests -->
+        <section id="screen-capture">
+            <h2>2. Screen Capture MCP Server <span class="status pending">Pending</span></h2>
+
+            <div class="test-section">
+                <h3>Installation & Configuration</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>MCP Server:</strong> Peekaboo MCP (macOS) or Screen Capture MCP (Cross-platform)</p>
+                    <p><strong>Repository:</strong> TBD based on OS</p>
+
+                    <h4>Installation Steps:</h4>
+                    <div class="code-block">
+# Installation commands will be documented here
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>Functionality Tests</h3>
+
+                <div class="test-result">
+                    <h4>Test 1: Basic Screen Capture</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Capture screenshot of Teams window</p>
+                    <p><strong>Screenshot:</strong></p>
+                    <div id="screen-test1-image">No screenshot yet</div>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 2: Slide Change Detection</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Detect when slide content changes significantly</p>
+                    <p><strong>Algorithm:</strong> Image hashing / SSIM comparison</p>
+                    <p><strong>Test Results:</strong></p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Slide Transition</th>
+                                <th>Similarity Score</th>
+                                <th>Detected as New?</th>
+                                <th>Correct?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="screen-change-detection-results">
+                            <tr>
+                                <td colspan="4">No tests run yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- GitHub Copilot CLI Tests -->
+        <section id="copilot-cli">
+            <h2>3. GitHub Copilot CLI <span class="status pending">Pending</span></h2>
+
+            <div class="test-section">
+                <h3>Installation & Version Check</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Current Version:</strong> <span id="copilot-version">Not checked</span></p>
+                    <p><strong>Latest Version:</strong> Available via npm</p>
+
+                    <h4>Update Command:</h4>
+                    <div class="code-block">
+npm install -g @github/copilot@latest
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>Functionality Tests</h3>
+
+                <div class="test-result">
+                    <h4>Test 1: Programmatic Mode</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Command:</strong></p>
+                    <div class="code-block">
+copilot -p "What is the capital of France?"
+                    </div>
+                    <p><strong>Output:</strong> <span id="copilot-test1-result">-</span></p>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 2: Image Attachment & Analysis</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Command:</strong></p>
+                    <div class="code-block">
+copilot -p "Analyze this slide and extract key points" @test-slide.png
+                    </div>
+                    <p><strong>Test Image:</strong></p>
+                    <div id="copilot-test2-image">No test image yet</div>
+                    <p><strong>Output:</strong> <span id="copilot-test2-result">-</span></p>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 3: Model Selection</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Compare responses from different models</p>
+                    <p><strong>Test Results:</strong></p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Prompt</th>
+                                <th>Response Quality</th>
+                                <th>Speed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="copilot-model-comparison">
+                            <tr>
+                                <td colspan="4">No tests run yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 4: Multi-Agent Critique Generation</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Generate critiques using multiple models and compare</p>
+                    <p><strong>Test Scenario:</strong> Sample presentation transcript + slide</p>
+                    <p><strong>Results:</strong></p>
+                    <div id="copilot-multi-agent-results">No tests run yet</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Text-to-Speech MCP Server Tests -->
+        <section id="tts">
+            <h2>4. Text-to-Speech MCP Server <span class="status pending">Pending</span></h2>
+
+            <div class="test-section">
+                <h3>Installation & Configuration</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>MCP Server:</strong> blacktop/mcp-tts</p>
+                    <p><strong>Repository:</strong> <a href="https://github.com/blacktop/mcp-tts" target="_blank">blacktop/mcp-tts</a></p>
+
+                    <h4>Installation Steps:</h4>
+                    <div class="code-block">
+# Installation commands will be documented here
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>Functionality Tests</h3>
+
+                <div class="test-result">
+                    <h4>Test 1: Basic TTS Generation</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Test Text:</strong> "Here are three potential questions to ask the presenter."</p>
+                    <p><strong>Audio Output:</strong></p>
+                    <div id="tts-test1-audio">No audio generated yet</div>
+                </div>
+
+                <div class="test-result">
+                    <h4>Test 2: Sequential Speech Control</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Verify that multiple TTS requests queue properly</p>
+                    <p><strong>Result:</strong> <span id="tts-test2-result">-</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Integration Tests -->
+        <section id="integration">
+            <h2>5. Integration & End-to-End Tests <span class="status pending">Pending</span></h2>
+
+            <div class="test-section">
+                <h3>Orchestrator Script</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Description:</strong> Main script that coordinates all MCP servers</p>
+                    <p><strong>Location:</strong> <code>src/orchestrator/main.js</code></p>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>End-to-End Test: Mock Meeting</h3>
+                <div class="test-result">
+                    <h4>Test Scenario</h4>
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Description:</strong> Simulate a complete meeting with audio and slides</p>
+
+                    <h4>Test Components:</h4>
+                    <ul>
+                        <li>Audio: 5-minute sample presentation</li>
+                        <li>Slides: 10 PowerPoint slides</li>
+                        <li>Expected Output: Real-time critiques every 30 seconds</li>
+                    </ul>
+
+                    <h4>Results:</h4>
+                    <div id="integration-test-results">No tests run yet</div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>Multi-Agent Consensus Test</h3>
+                <div class="test-result">
+                    <p><strong>Status:</strong> <span class="status pending">Pending</span></p>
+                    <p><strong>Objective:</strong> Test coordination between multiple AI models</p>
+                    <p><strong>Models Used:</strong> GPT-4o, Claude Sonnet 4.5</p>
+                    <p><strong>Consensus Algorithm:</strong> TBD</p>
+                    <p><strong>Results:</strong></p>
+                    <div id="consensus-test-results">No tests run yet</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="margin-top: 60px; padding-top: 20px; border-top: 2px solid #eee; text-align: center; color: #999;">
+            <p>AI Meeting Collaborator Test Suite</p>
+            <p>Generated: <span id="generatedDate">2025-12-04</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Update timestamp
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        document.getElementById('generatedDate').textContent = new Date().toLocaleDateString();
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+
+======================================================================
+🎬 LIVE MEETING SIMULATOR - FULL INTEGRATION TEST
+======================================================================
+Audio: 
+Slide: sample_meeting_40_seconds.wav
+Chunk Duration: 30s
+Models: claude-haiku-4.5, gpt-5
+======================================================================
+
+======================================================================
+📼 STEP 1: Splitting audio into chunks
+======================================================================
+[12:29:47] Running: /home/ubuntu/whisper_env/bin/python /home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/utils/audio-capture.py "" 30
+
+❌ Error: Command failed: /home/ubuntu/whisper_env/bin/python /home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/utils/audio-capture.py "" 30
+
+
+❌ Fatal error: Error: Command failed: /home/ubuntu/whisper_env/bin/python /home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/utils/audio-capture.py "" 30
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:508:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:305:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: '/home/ubuntu/whisper_env/bin/python /home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/utils/audio-capture.py "" 30',
+  stdout: 'Error: ffprobe failed: .: Is a directory\n\n',
+  stderr: ''
+}

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Analysis Report - Microsoft Teams Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metadata-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .metadata-value {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .chunk {
+            margin-bottom: 50px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chunk-header {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .chunk-body {
+            padding: 30px;
+        }
+
+        .screenshot {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            display: block;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+
+        .transcript {
+            background: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-style: italic;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .screen-description {
+            background: #e8f4f8;
+            padding: 20px;
+            border-left: 4px solid #4FC3F7;
+            border-radius: 4px;
+            color: #333;
+        }
+
+        .analysis-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .analysis-section.questions {
+            border-left: 4px solid #FFA726;
+            background: #fff8e1;
+        }
+
+        .analysis-section.concerns {
+            border-left: 4px solid #EF5350;
+            background: #ffebee;
+        }
+
+        .analysis-section.ideas {
+            border-left: 4px solid #66BB6A;
+            background: #e8f5e9;
+        }
+
+        .analysis-section ul {
+            margin-left: 20px;
+        }
+
+        .analysis-section li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .summary h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .footer strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Meeting Analysis Report</h1>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <div class="metadata-label">Generated</div>
+                    <div class="metadata-value">12/5/2025, 12:18:39 AM</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Video Source</div>
+                    <div class="metadata-value">Microsoft Teams Tutorial</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Total Duration</div>
+                    <div class="metadata-value">120 seconds</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Chunk Size</div>
+                    <div class="metadata-value">30 seconds</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Screenshots</div>
+                    <div class="metadata-value">4 extracted</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">AI Model</div>
+                    <div class="metadata-value">claude-haiku-4.5</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="chunk">
+                <div class="chunk-header">Chunk 1 (Seconds 0-30)</div>
+                <div class="chunk-body">
+                    <img src="../screenshots/chunk_01_0s.jpg" alt="Chunk 1 Screenshot" class="screenshot">
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💬</span> Transcript</div>
+                        <div class="transcript">Hi everyone, Kevin here. Today, I want to show you how you can use Microsoft Teams in under 10 minutes. What is Microsoft Teams? Well, it has all of your chats, meetings, files, all in one place, and in a moment, I'll show you exactly what all of that means. If you want to jump around this video, feel free to use the timestamps down below in the description. Now, we only have 10 minutes, so let's jump on the PC and let's get started. To join this, happy group of people and start using Microsoft Teams, so first off, you're going to...</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">👁️</span> Screen Description</div>
+                        <div class="screen-description">Kevin is shown speaking directly to the camera in a well-lit blue studio setting with professional lighting and a monitor visible in the background. He's wearing a dark navy v-neck shirt and appears to be introducing the topic with an engaged, welcoming expression.</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">❓</span> Questions to Ask</div>
+                        <div class="analysis-section questions">
+                            <ul>
+                                <li>How will the 10-minute constraint impact the depth of explanation for Teams' core features like permissions, retention policies, or integration capabilities?</li>
+                                <li>What specific use case or persona is this tutorial targeting (individual, team lead, enterprise admin)?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">⚠️</span> Concerns</div>
+                        <div class="analysis-section concerns">
+                            <ul>
+                                <li>The promise of covering chats, meetings, AND file management comprehensively in 10 minutes may lead to superficial explanations that don't prepare users for real-world complexity.</li>
+                                <li>Without mentioning prerequisites (existing Microsoft account, organizational setup), new viewers may encounter barriers when trying to follow along on their own devices.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💡</span> Ideas</div>
+                        <div class="analysis-section ideas">
+                            <ul>
+                                <li>Create follow-up "deep dive" segments for power users who want to explore Teams' advanced features like app development, compliance, or custom workflows.</li>
+                                <li>Include a quick troubleshooting segment showing common initial setup errors and their solutions to reduce viewer frustration during onboarding.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chunk">
+                <div class="chunk-header">Chunk 2 (Seconds 30-60)</div>
+                <div class="chunk-body">
+                    <img src="../screenshots/chunk_02_30s.jpg" alt="Chunk 2 Screenshot" class="screenshot">
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💬</span> Transcript</div>
+                        <div class="transcript">needs Microsoft Teams. If your school or workplace does not yet have Microsoft Teams, you can sign up for free. However, chances are you're just trying to get access to Microsoft Teams in which case you can simply click on sign in. To make it even easier to sign in, you can simply head to the website teams.microsoft.com and when you go there, that'll bring you to the sign-in page where you can sign in with your school or workplace account. Next, you'll likely see a screen that prompts you to get the Teams desktop app. The Teams desktop app</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">👁️</span> Screen Description</div>
+                        <div class="screen-description">The screenshot displays the Microsoft Teams landing page at teams.microsoft.com with a "Sign up for free" button and "Sign in" option on the left side, matching the audio's direction to visit this website. On the right side, a Teams meeting interface shows a grid view of multiple video call participants, demonstrating the application's capability for large group video calls.</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">❓</span> Questions to Ask</div>
+                        <div class="analysis-section questions">
+                            <ul>
+                                <li>For users who already have a Teams account through their organization, is the distinction between "Sign up for free" and "Sign in" immediately clear, or do many users click the wrong button?</li>
+                                <li>Does the presentation address how users should choose between signing in with a work/school account versus a personal Microsoft account?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">⚠️</span> Concerns</div>
+                        <div class="analysis-section concerns">
+                            <ul>
+                                <li>The audio mentions "you'll likely see a screen that prompts you to get the Teams desktop app" but doesn't explain whether the web version is sufficient or when users truly need the desktop app.</li>
+                                <li>The presentation doesn't clarify that free Teams accounts have limitations (like meeting time restrictions) compared to paid accounts.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💡</span> Ideas</div>
+                        <div class="analysis-section ideas">
+                            <ul>
+                                <li>Add a clear comparison showing the differences between free and paid Teams accounts to help users understand what they're signing up for.</li>
+                                <li>Include a step showing what the desktop app download prompt looks like so users aren't caught off guard by it.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chunk">
+                <div class="chunk-header">Chunk 3 (Seconds 60-90)</div>
+                <div class="chunk-body">
+                    <img src="../screenshots/chunk_03_60s.jpg" alt="Chunk 3 Screenshot" class="screenshot">
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💬</span> Transcript</div>
+                        <div class="transcript">is more feature rich and it also has all of the latest and greatest functionality. If you're going to be using Teams a lot, I recommend getting the app. However, you can also use the web app. For the rest of this tutorial, I'm going to be using the desktop app. If you decide to use the web app, you'll have most of the core functionality. If you want to update to the desktop experience at any time, over in the bottom left-hand corner, there's a download desktop app icon. You could simply click on that and then you could download the desktop app. Now that we have Microsoft</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">👁️</span> Screen Description</div>
+                        <div class="screen-description">The screenshot displays a Microsoft Teams interface illustration with a prominent call-to-action promoting desktop app adoption, showing "Download the Teams desktop app and stay better connected" as the main headline. The interface mockup shows Teams' chat sidebar with user avatars, conversation threads, and reaction emojis, with a "Get the Windows app" button and "Use the web app instead" alternative option clearly visible.</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">❓</span> Questions to Ask</div>
+                        <div class="analysis-section questions">
+                            <ul>
+                                <li>How would you address users on different operating systems (Mac, Linux) who can't access a Windows app despite this being a web-capable platform?</li>
+                                <li>What specific functionality does the desktop app offer that the web app lacks, beyond the general "latest and greatest" claim?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">⚠️</span> Concerns</div>
+                        <div class="analysis-section concerns">
+                            <ul>
+                                <li>The tutorial promotes desktop app adoption but offers no concrete comparisons of features between the web and desktop experiences, making it difficult for viewers to make an informed decision.</li>
+                                <li>The statement is somewhat contradictory—if the web app has "most of the core functionality," why is the download link presented as the primary action rather than a secondary option?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💡</span> Ideas</div>
+                        <div class="analysis-section ideas">
+                            <ul>
+                                <li>Create a quick feature comparison table showing side-by-side capabilities (e.g., offline access, notifications, call quality) to help users choose the appropriate version for their needs.</li>
+                                <li>Implement platform-specific download recommendations that automatically suggest the correct app version (Windows, Mac, Linux) based on the user's operating system.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chunk">
+                <div class="chunk-header">Chunk 4 (Seconds 90-120)</div>
+                <div class="chunk-body">
+                    <img src="../screenshots/chunk_04_90s.jpg" alt="Chunk 4 Screenshot" class="screenshot">
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💬</span> Transcript</div>
+                        <div class="transcript">teams I want to take a moment to orient you to the experience. Over on the left hand side this is called the navigation bar and in a moment we're gonna go through each one of these to see what they can do. Now this one here is called teams and the app itself is called teams so why don't we start with this one it's probably a pretty important one. Now you might be wondering what is a team? Well the simplest way to describe it is a team is simply a collection of people content and also tools and that'll be based on a project or group and in a moment we'll go through it.</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">👁️</span> Screen Description</div>
+                        <div class="screen-description">The Microsoft Teams interface displays a navigation bar on the left with icons for Activity, Chat, Teams, Calendar, Calls, and Files, with the Teams section highlighted showing multiple team channels (General, New York City, Hyderabad, London, KCC Marketing Team). The main content area shows the "General" channel with a "Posts" tab active, displaying team conversations including a Forms poll about food preferences and threaded messages from team members about a grand opening.</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">❓</span> Questions to Ask</div>
+                        <div class="analysis-section questions">
+                            <ul>
+                                <li>How do users determine which team or channel contains the information they need, especially in organizations with dozens of teams?</li>
+                                <li>What happens to collaboration quality when team members are spread across multiple disconnected teams rather than consolidated into one?</li>
+                                <li>How do you prevent teams from becoming "dead" channels once a project is completed?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">⚠️</span> Concerns</div>
+                        <div class="analysis-section concerns">
+                            <ul>
+                                <li>The presenter says teams are based on "a project or group" but doesn't clarify the distinction or provide guidance on when to create a new team versus using a channel within an existing team.</li>
+                                <li>The content area mixes multiple communication types (polls, email replies, direct messages) without explaining how to manage information overload across these channels.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title"><span class="icon">💡</span> Ideas</div>
+                        <div class="analysis-section ideas">
+                            <ul>
+                                <li>Auto-suggest team creation based on project structure during onboarding to reduce decision paralysis for new users.</li>
+                                <li>Implement a team "deprecation" workflow where completed projects are archived and become read-only, keeping the navigation clean and searchable.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h2>📈 Analysis Summary</h2>
+            <div class="summary-stats">
+                <div class="stat">
+                    <div class="stat-value">120s</div>
+                    <div class="stat-label">Total Duration</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Chunks Processed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">AI Models</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Screenshots</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Generated by Meeting Monitor</strong></p>
+            <p>Transcription: OpenAI Whisper (base) | Analysis: claude-haiku-4.5</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Meeting Simulation Report - Teams Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metadata-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .metadata-label {
+            font-weight: bold;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .chunk {
+            margin-bottom: 50px;
+            border-left: 4px solid #667eea;
+            padding-left: 30px;
+        }
+
+        .chunk-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            margin-left: -34px;
+        }
+
+        .chunk-header h2 {
+            font-size: 1.5em;
+        }
+
+        .transcript {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-style: italic;
+            color: #495057;
+        }
+
+        .transcript h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .model-analysis {
+            margin: 30px 0;
+        }
+
+        .model-header {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px 5px 0 0;
+            border-left: 4px solid #ffc107;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .model-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .analysis-content {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 0 0 5px 5px;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+        }
+
+        .analysis-section {
+            margin: 20px 0;
+        }
+
+        .analysis-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .analysis-section ul {
+            list-style-position: inside;
+            padding-left: 20px;
+        }
+
+        .analysis-section li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .questions { border-left: 4px solid #17a2b8; padding-left: 15px; }
+        .concerns { border-left: 4px solid #dc3545; padding-left: 15px; }
+        .ideas { border-left: 4px solid #28a745; padding-left: 15px; }
+
+        .summary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+        }
+
+        .summary h2 {
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 40px 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .metadata {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Live Meeting Simulation Report</h1>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <div class="metadata-label">Generated</div>
+                    <div>12/4/2025, 3:46:54 PM</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Audio File</div>
+                    <div>teams-tutorial-audio.wav</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Slide File</div>
+                    <div>teams-tutorial-slides.txt</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Chunk Duration</div>
+                    <div>30 seconds</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Total Chunks</div>
+                    <div>20</div>
+                </div>
+                <div class="metadata-item">
+                    <div class="metadata-label">Models Used</div>
+                    <div>claude-haiku-4.5, gpt-5</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="chunk">
+                <div class="chunk-header">
+                    <h2>Chunk 1 (Seconds 0-30)</h2>
+                </div>
+
+                <div class="transcript">
+                    <h3>📝 Transcript</h3>
+                    <p>Hi everyone, Kevin here. Today, I want to show you how you can use Microsoft Teams in under 10 minutes. What is Microsoft Teams? Well, it has all of your chats, meetings, files, all in one place, and in a moment, I'll show you exactly what all of that means. If you want to jump around this video, feel free to use the timestamps down below in the description. Now, we only have 10 minutes, so let's jump on the PC and let's get started. To join this, happy group of people and start using Microsoft Teams, so first off, you're going to...</p>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge">claude-haiku-4.5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li><strong>Clarity on scope</strong>: How will the presenter cover all six key topics (interface, meetings, chat, screen sharing, channels, file sharing) effectively in the remaining ~9 minutes given the breadth mentioned?</li>
+                                <li><strong>Audience level</strong>: Is this tutorial designed for complete beginners, or does it assume prior familiarity with similar collaboration tools like Slack or Google Meet?</li>
+                                <li><strong>Practical outcomes</strong>: Will viewers be able to set up and join their first meeting by the end, or is this more of a feature showcase?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li><strong>Incomplete introduction</strong>: The transcript cuts off mid-sentence ("so first off, you're going to..."), leaving the actual first action step unclear for viewers.</li>
+                                <li><strong>No setup prerequisites</strong>: The intro doesn't mention whether Teams is already installed/logged in, or if the tutorial will show initial account setup and installation.</li>
+                                <li><strong>Timestamp navigation underutilized</strong>: While timestamps are mentioned as available, no preview is given of what viewers will learn in each section, reducing their usefulness.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li><strong>Interactive checklist</strong>: Provide a downloadable quick-reference guide listing the 6 core features so viewers can follow along and check off what they've learned.</li>
+                                <li><strong>Comparison overlay</strong>: Brief side-by-side visuals comparing Teams to other tools (Zoom, Slack) to help viewers contextualize its unique value proposition.</li>
+                                <li><strong>Hands-on challenge</strong>: End with a micro-assignment (e.g., "Create a channel and share a file") so viewers can immediately practice what they learned.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-analysis">
+                    <div class="model-header">
+                        <span class="model-badge" style="background: #007bff; color: white;">gpt-5</span>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div class="analysis-content">
+                        <div class="analysis-section questions">
+                            <h4>❓ Questions to Ask</h4>
+                            <ul>
+                                <li>Will you differentiate between the desktop app, web app, and mobile app experiences for Teams in this tutorial?</li>
+                                <li>How will you handle account setup and tenant/organization differences that affect features and navigation?</li>
+                                <li>Will you show how permissions impact access to chats, channels, and files (e.g., guest vs. member)?</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section concerns">
+                            <h4>⚠️ Concerns</h4>
+                            <ul>
+                                <li>The intro promises chats, meetings, and files "all in one place" but doesn't outline a clear structure or flow for covering each topic within 10 minutes.</li>
+                                <li>No mention of prerequisites like signing in, licensing, or required roles that could block viewers from replicating steps.</li>
+                                <li>The timestamps are referenced but not summarized, leaving viewers unsure what sections to skip to for specific features.</li>
+                            </ul>
+                        </div>
+
+                        <div class="analysis-section ideas">
+                            <h4>💡 Ideas</h4>
+                            <ul>
+                                <li>Provide a quick comparison table of Teams interface elements (Activity, Chat, Teams, Calendar, Files) to anchor the walkthrough.</li>
+                                <li>Include a 60-second "essentials setup" segment (sign-in, notifications, status, audio/video devices) before feature demos.</li>
+                                <li>Add scenario-based mini-demos (e.g., "plan a meeting with a shared agenda and files in a channel") to tie features together.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p style="text-align: center; color: #6c757d; margin: 40px 0;">
+                <em>... 18 more chunks with detailed analysis ...</em><br>
+                <small>Showing chunk 1 of 20. Full report contains all 40 AI analyses.</small>
+            </p>
+
+            <div class="summary">
+                <h2>📊 Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-value">~600s</span>
+                        <span>Total Audio Duration</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">20</span>
+                        <span>Chunks Processed</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">2</span>
+                        <span>Models Compared</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">40</span>
+                        <span>Total Analyses</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Generated by Live Meeting Simulator</strong></p>
+            <p>Transcription: OpenAI Whisper (base) | Analysis: Multi-model comparison (claude-haiku-4.5, gpt-5)</p>
+            <p style="margin-top: 10px;">
+                <a href="live-simulation-2025-12-04T13-46-54-204Z.md" style="color: #667eea;">View Full Markdown Report</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

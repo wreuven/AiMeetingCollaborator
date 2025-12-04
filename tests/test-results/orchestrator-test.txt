@@ -1,0 +1,8 @@
+🔍 Running single analysis...
+
+[2025-12-04T12:07:32.003Z] 
+=== Analysis Cycle #1 ===
+ReferenceError: getCurrentSlide is not defined
+    at MeetingAnalyzer.runAnalysisCycle (/home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/orchestrator/meeting-analyzer.js:135:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async MeetingAnalyzer.runOnce (/home/ubuntu/Documents/Projects/AiMeetingCollaborator/src/orchestrator/meeting-analyzer.js:217:24)

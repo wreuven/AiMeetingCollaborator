@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Large media files
+*.mp4
+*.avi
+*.mov
+*.wav
+*.mp3
+
+# Temporary files
+*.tmp
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Generated reports (optional - keep for now)
+# tests/live-simulation/*.md
+# tests/live-simulation/*.html
+# tests/screenshots/*.jpg

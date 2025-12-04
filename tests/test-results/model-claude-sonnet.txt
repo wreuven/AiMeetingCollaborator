@@ -1,0 +1,21 @@
+## Analysis of "AI in Healthcare" Presentation
+
+### 1) Two Challenging Questions:
+1. **Data Privacy & Bias**: How will you ensure AI models are trained on diverse, representative datasets to avoid perpetuating healthcare disparities, and what mechanisms protect patient data privacy across systems?
+2. **Clinical Validation & Liability**: What are the regulatory pathways and clinical trial requirements to validate AI diagnostic accuracy, and who bears liability when AI recommendations lead to adverse outcomes?
+
+### 2) Two Concerns:
+1. **Implementation Costs vs. Claims**: The "Reduced Costs" claim may not account for massive upfront investments in infrastructure, training, data migration, and ongoing maintenance—potentially creating barriers for smaller healthcare providers.
+2. **Physician Trust & Adoption**: Without addressing the "black box" problem in ML models, clinicians may resist adopting AI recommendations due to lack of interpretability and fear of losing diagnostic autonomy.
+
+### 3) Two Innovative Ideas:
+1. **Federated Learning Networks**: Deploy privacy-preserving federated learning across hospital systems to train robust AI models on diverse populations without centralizing sensitive patient data.
+2. **AI-Human Hybrid Diagnostics Dashboard**: Create an interactive interface that visualizes AI confidence levels, reasoning pathways, and alternative diagnoses to augment (not replace) physician decision-making while building trust.
+
+
+Total usage est:       1 Premium request
+Total duration (API):  9s
+Total duration (wall): 13s
+Total code changes:    0 lines added, 0 lines removed
+Usage by model:
+    claude-sonnet-4.5    13.2k input, 299 output, 9.1k cache read (Est. 1 Premium request)
