@@ -6,6 +6,7 @@ An autonomous AI agent system that monitors meetings by processing audio and vis
 
 1. **Post-Meeting Analysis** - Analyze recorded meetings with chunked feedback
 2. **Live Window Capture** - Capture and analyze from any window (Teams, Zoom, etc.)
+3. **Stream-Based Analysis** - Receive and analyze real-time audio/video streams
 
 ## How It Works
 
@@ -13,6 +14,7 @@ An autonomous AI agent system that monitors meetings by processing audio and vis
 - **Recorded video files** (MP4, MOV, AVI) - extracts audio + screenshots automatically
 - **Recorded audio files** (WAV, MP3, M4A) - audio-only analysis
 - **Live window capture** - capture audio and screenshots from any application window
+- **TCP stream** - receive audio/screenshots from remote streaming server
 
 **Processing (Rolling Chunks):**
 1. Audio is split into N-second chunks (configurable, default 30s)
@@ -39,20 +41,24 @@ An autonomous AI agent system that monitors meetings by processing audio and vis
 AiMeetingCollaborator/
 ├── src/
 │   ├── orchestrator/
-│   │   └── meeting-monitor.js           # Main analysis tool (chunked processing)
+│   │   ├── meeting-monitor.js           # Main analysis tool (file-based)
+│   │   └── stream-monitor.js            # Real-time stream analysis (NEW)
 │   └── utils/
 │       ├── audio-capture.py             # Audio chunking from files
 │       ├── transcribe-audio.py          # Whisper transcription
 │       ├── screen-capture.py            # Screenshot extraction from video
-│       ├── window-selector.py           # Interactive window selection (NEW)
-│       ├── window-audio-capture.py      # Live audio capture from window (NEW)
-│       └── window-screenshot-capture.py # Live screenshot capture from window (NEW)
+│       ├── window-selector.py           # Interactive window selection
+│       ├── window-audio-capture.py      # Live audio capture from window
+│       ├── window-screenshot-capture.py # Live screenshot capture from window
+│       └── stream-receiver.js           # TCP stream receiver (NEW)
 ├── tests/
 │   ├── audio-chunks/     # Processed audio chunks
 │   ├── screenshots/      # Extracted screenshots
-│   └── live-simulation/  # Analysis reports
+│   ├── live-simulation/  # Analysis reports
+│   └── stream-capture/   # Stream-based captures (NEW)
 └── docs/
-    ├── window-capture-guide.md  # Window capture documentation (NEW)
+    ├── window-capture-guide.md  # Window capture documentation
+    ├── stream-capture-guide.md  # Stream capture documentation (NEW)
     └── html-report-spec.md      # HTML report specification
 ```
 
@@ -87,7 +93,7 @@ node src/orchestrator/meeting-monitor.js meeting.mp4 30 --seconds 120
 node src/orchestrator/meeting-monitor.js recording.wav 15
 ```
 
-### 2. Live Window Capture (NEW)
+### 2. Live Window Capture
 
 Capture and analyze from any window (Teams, Zoom, browser, etc.):
 
@@ -115,6 +121,31 @@ node src/orchestrator/meeting-monitor.js \
 ```
 
 See [Window Capture Guide](docs/window-capture-guide.md) for detailed instructions.
+
+### 3. Stream-Based Analysis (NEW)
+
+Receive and analyze audio/video streams in real-time:
+
+```bash
+# Real-time analysis from stream server
+node src/orchestrator/stream-monitor.js \
+  --host localhost \
+  --port 9999 \
+  --chunk-duration 30
+
+# Or just receive and save for later processing
+node src/utils/stream-receiver.js \
+  --host localhost \
+  --port 9999 \
+  --output-dir tests/stream-capture
+```
+
+**Stream Protocol:**
+- TCP socket connection (host:port)
+- Binary protocol: audio (int16 PCM, 44100Hz, mono) + screenshots (JPEG)
+- Compatible with `stream-client.py` format
+
+See [Stream Capture Guide](docs/stream-capture-guide.md) for detailed instructions.
 
 ## Getting Started
 
