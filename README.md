@@ -5,14 +5,14 @@ An autonomous AI agent system that monitors meetings by processing audio and vis
 ## Use Cases
 
 1. **Post-Meeting Analysis** - Analyze recorded meetings with chunked feedback
-2. **Real-Time Monitoring** *(coming soon)* - Monitor live Teams meetings as they happen
+2. **Live Window Capture** - Capture and analyze from any window (Teams, Zoom, etc.)
 
 ## How It Works
 
 **Input Sources:**
-- Recorded video files (MP4, MOV, AVI) - extracts audio + screenshots automatically
-- Recorded audio files (WAV, MP3, M4A) - audio-only analysis
-- [FUTURE] Live Teams meetings - real-time capture and analysis
+- **Recorded video files** (MP4, MOV, AVI) - extracts audio + screenshots automatically
+- **Recorded audio files** (WAV, MP3, M4A) - audio-only analysis
+- **Live window capture** - capture audio and screenshots from any application window
 
 **Processing (Rolling Chunks):**
 1. Audio is split into N-second chunks (configurable, default 30s)
@@ -39,16 +39,21 @@ An autonomous AI agent system that monitors meetings by processing audio and vis
 AiMeetingCollaborator/
 ├── src/
 │   ├── orchestrator/
-│   │   └── meeting-monitor.js  # Main analysis tool (chunked processing)
+│   │   └── meeting-monitor.js           # Main analysis tool (chunked processing)
 │   └── utils/
-│       ├── audio-capture.py    # Audio chunking
-│       ├── transcribe-audio.py # Whisper transcription
-│       └── screen-capture.py   # Screenshot extraction
+│       ├── audio-capture.py             # Audio chunking from files
+│       ├── transcribe-audio.py          # Whisper transcription
+│       ├── screen-capture.py            # Screenshot extraction from video
+│       ├── window-selector.py           # Interactive window selection (NEW)
+│       ├── window-audio-capture.py      # Live audio capture from window (NEW)
+│       └── window-screenshot-capture.py # Live screenshot capture from window (NEW)
 ├── tests/
 │   ├── audio-chunks/     # Processed audio chunks
 │   ├── screenshots/      # Extracted screenshots
 │   └── live-simulation/  # Analysis reports
-└── docs/                 # Documentation
+└── docs/
+    ├── window-capture-guide.md  # Window capture documentation (NEW)
+    └── html-report-spec.md      # HTML report specification
 ```
 
 ## Core Components
@@ -69,25 +74,47 @@ AiMeetingCollaborator/
 
 ## Usage
 
-### Process recorded video (full):
+### 1. Process Recorded Video
+
 ```bash
+# Full video
 node src/orchestrator/meeting-monitor.js meeting.mp4 30
-```
 
-### Process first 2 minutes only:
-```bash
+# First 2 minutes only
 node src/orchestrator/meeting-monitor.js meeting.mp4 30 --seconds 120
-```
 
-### Process audio-only recording:
-```bash
+# Audio-only recording
 node src/orchestrator/meeting-monitor.js recording.wav 15
 ```
 
-### [FUTURE] Monitor live Teams meeting:
+### 2. Live Window Capture (NEW)
+
+Capture and analyze from any window (Teams, Zoom, browser, etc.):
+
 ```bash
-node src/orchestrator/meeting-monitor.js --live
+# Step 1: Select window interactively
+python src/utils/window-selector.py
+# Copy the window ID (e.g., 0x03400007)
+
+# Step 2: Start audio capture (in one terminal)
+python src/utils/window-audio-capture.py \
+  --app-name teams \
+  --chunk-duration 30 \
+  --output-dir tests/audio-chunks
+
+# Step 3: Start screenshot capture (in another terminal)
+python src/utils/window-screenshot-capture.py 0x03400007 \
+  --interval 30 \
+  --output-dir tests/screenshots
+
+# Step 4: Process captured data
+node src/orchestrator/meeting-monitor.js \
+  --audio-dir tests/audio-chunks \
+  --screenshot-dir tests/screenshots \
+  --chunk-duration 30
 ```
+
+See [Window Capture Guide](docs/window-capture-guide.md) for detailed instructions.
 
 ## Getting Started
 
