@@ -2,12 +2,15 @@
 node_modules/
 package-lock.json
 
-# Large media files
+# Large media files (except test files)
 *.mp4
 *.avi
 *.mov
 *.wav
 *.mp3
+!tests/*.mp4
+!tests/*.avi
+!tests/*.mov
 
 # Temporary files
 *.tmp
